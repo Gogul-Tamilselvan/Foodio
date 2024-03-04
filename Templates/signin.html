@@ -21,6 +21,8 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
 
+  <!-- sweetalert cdn -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
   <link rel="stylesheet" href="../Css/signup.css" />
 </head>
 
@@ -84,7 +86,7 @@
           <div class="mb-3">
             <i class="fa-solid fa-envelope"></i>
             <label for="" class="form-label">Enter your Email</label>
-            <input type="tel" class="form-control" id="Emailid" aria-describedby="emailHelp" required />
+            <input type="text" class="form-control" id="Emailid" aria-describedby="emailHelp" required />
           </div>
           <div class="mb-3">
             <i class="fa-solid fa-key"></i>
@@ -111,7 +113,12 @@
   <script>
     AOS.init();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // import  dotenv from "dotenv"
+    // // require('dotenv').config();
+    // alert("HELLO");
+
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, set, ref, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -150,11 +157,21 @@
         )
         .catch(
           err => {
-            message.innerHTML = err.message;
-            message.style.display = 'block';
-            const MessageClose = setTimeout(() => {
-              message.style.display = 'none';
-            }, 5000);
+            Swal.fire({
+            position: "top-end",
+            icon: "error",
+            title: `${err.message}`,
+            showConfirmButton: false,
+            timer: 1500,
+            customClass: {
+          popup: 'custom-swal' // Apply custom class to adjust width and height
+        }
+          });
+            // message.innerHTML = err.message;
+            // message.style.display = 'block';
+            // const MessageClose = setTimeout(() => {
+            //   message.style.display = 'none';
+            // }, 5000);
           })
     }
     submit.addEventListener("click", signin);
