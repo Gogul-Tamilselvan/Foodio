@@ -75,9 +75,9 @@ body{
     min-height: 100vh;
   }
 
-  .top-page-headline{
+  /* .top-page-headline{
     width: 400px !important;
-  }
+  } */
   .order-btn{
     background-color: #f13f04;
     color: aliceblue;
