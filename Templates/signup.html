@@ -31,7 +31,7 @@
     <!-- aos cdn -->
 
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="../Css/signup.css"/>
     <script src="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.js"></script>
     <link
@@ -42,52 +42,6 @@
   </head>
 
   <body>
-    <!-- nav bar start -->
-    <nav class="navbar navbar-expand-lg">
-      <div class="container-fluid">
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarButtonsExample"
-          aria-expanded="false"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <a class="navbar-brand" href="#">
-          <img src="./images/courier.png" width="36" />
-        </a>
-        <div class="collapse navbar-collapse" id="navbarButtonsExample">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <a class="nav-link" aria-current="page" href="../index.html">Home</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" aria-current="page" href="../index.html">About Us</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" aria-current="page" href="../index.html"
-                >Services</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" aria-current="page" href="../index.html"
-                >Contact</a
-              >
-            </li>
-          </ul>
-          <div class="d-flex align-items-center ms-auto mb-2 mt-2">
-            <button type="button" class="btn px-3 me-2 loginbtn">
-              <i class="fa-solid fa-user"></i> <a href="../Templates/signin.html">Login</a>
-            </button>
-            <a class="btn btn-subtle px-3 github" href="#" role="button"
-              ><i class="fa-brands fa-github"></i
-            ></a>
-          </div>
-        </div>
-      </div>
-    </nav>
-    <!-- nav bar end -->
 
     <!-- signup page -->
 
@@ -96,9 +50,9 @@
         <h1 class="text-center">
           <i class="fa-solid fa-user-plus"></i> Welcome
         </h1>
-        <div class="col-12 col-lg-6 col-md-6 col-sm-12 mt-10">
+        <div class="col-12 col-lg-6 col-md-6 col-sm-12 d-flex justify-content-center ">
           <img
-            class="img-fluid w-75 ms-10 signup-img"
+            class="img-fluid w-75 signup-img"
             src="../images/signup.png"
             alt=""
           />
@@ -106,25 +60,12 @@
 
         <div class="col-12 col-lg-6 col-md-6 col-sm-12">
           <form class="mt-10 mx-5">
-            <div
-              class="alert alert-warning alert-dismissible fade show message"
-              id="message"
-              role="alert"
-            >
-              You should check in on some of those
-              <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Close"
-              ></button>
-            </div>
             <div class="mb-3">
               <input
                 type="tel"
                 class="form-control"
                 id="phone"
-                placeholder="Enter Phone Number"
+                placeholder="Phone Number..."
                 aria-describedby="PhoneHelp"
                 required
               />
@@ -134,7 +75,7 @@
                 type="email"
                 class="form-control"
                 id="Emailid"
-                placeholder="Email address"
+                placeholder="Email address..."
                 aria-describedby="emailHelp"
                 required
               />
@@ -143,7 +84,7 @@
               <input
                 type="password"
                 class="form-control"
-                placeholder="Enter a Password"
+                placeholder="Password..."
                 id="Password"
                 required
               />
@@ -152,23 +93,18 @@
               <input
                 type="password"
                 class="form-control"
-                placeholder="Confirm Password"
+                placeholder="Confirm Password..."
                 id="Confirmpassword"
                 required
               />
             </div>
-            <div class="mb-3">
-              <div id="emailHelp" class="form-text">
-                We'll never share your email with anyone else.
-              </div>
-            </div>
             <div>
               <label class="form-check-label" for="exampleCheck1"
                 >Already have an Account?</label
-              ><a href="./signin.html"> Sign In</a>
+              ><a style="text-decoration: none; color: var(--red);" href="./signin.html"> Sign In</a>
             </div>
             <div class="text-end">
-              <button type="submit" class="btn btn-subtle me-2">Cancel</button>
+              <button type="submit" class="btn btn-subtle me-2"><a style="text-decoration: none; color: black;" href="../index.html">Cancel</a></button>
               <button type="submit" class="btn submit" id="submit">
                 Submit
               </button>
@@ -184,11 +120,22 @@
       crossorigin="anonymous"
     ></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
       AOS.init();
     </script>
 
     <script type="module">
+          let checkcred = ()=>{
+      if(sessionStorage.getItem("user-creds"))
+      {
+        window.location.href="./main.html";
+      }
+    }
+    window.addEventListener('load',checkcred)
+
+
+
       // Import the functions you need from the SDKs you need
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import {
@@ -221,33 +168,43 @@
             {
               set(ref(db,'UsersRegisterList/'+ credential.user.uid),
         {
+          Id:credential.user.uid,
           Email:Emailid.value,
           Password:Password.value,
           PhoneNumber:phone.value
-        })
-            }
-          )
+        })})
+        // .then(()=>{
+        //   window.location.href="./signin.html";
+        // })
+         
           .catch((err) => {
-            message.innerHTML = err.message;
-            message.style.display = "block";
-            const MessageClose = setTimeout(() => {
-              message.style.display = "none";
-            }, 5000);
-          });
-      };
-
+            Swal.fire({
+            position: "center",
+            icon: "error",
+            title: `${err.message}`,
+            showConfirmButton: false,
+            timer: 1500,
+            customClass: {
+          popup: 'custom-swal' // Apply custom class to adjust width and height
+        }
+          })});
+        };
       function validation(event) {
         event.preventDefault();
         // Confirm password validation
         if (Password.value === ConfirmPassword.value) {
           RegisterUser();
         } else {
-          console.log(Password.value, ConfirmPassword.value);
-          message.innerHTML = "Password not Same";
-          message.style.display = "block";
-          const MessageClose = setTimeout(() => {
-            message.style.display = "none";
-          }, 5000);
+          Swal.fire({
+            position: "center",
+            icon: "error",
+            title: "Password not same",
+            showConfirmButton: false,
+            timer: 1500,
+            customClass: {
+          popup: 'custom-swal' // Apply custom class to adjust width and height
+        }
+          });
         }
       }
 

@@ -60,7 +60,7 @@
       align-items: center;
     }
     #text > button {
-      background:rgb(5, 173, 50);
+      background:var(--red);
       border: 0;
       color: white;
       padding: 6px;

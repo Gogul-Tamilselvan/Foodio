@@ -13,7 +13,7 @@ body{
     width: 100%;
     height: 100%;
     overflow-x: hidden;
-    background-color: rgba(209, 203, 203, 0.852);
+    background-color: rgba(255, 255, 255, 0.852);
   }
 
 
@@ -65,6 +65,9 @@ body{
   .background-color{
     background-color: #ffffff;
     border-radius: 10px;
+    box-shadow: 6px 7px 42px 15px rgba(0,0,0,0.25);
+-webkit-box-shadow: 6px 7px 42px 15px rgba(0,0,0,0.25);
+-moz-box-shadow: 6px 7px 42px 15px rgba(0,0,0,0.25);
   }
 
   .form-control:focus{
@@ -76,6 +79,10 @@ body{
   }
   .message{
     display: none;
+  }
+  .signup-img{
+    /* position: relative;
+    bottom: 100px; */
   }
 
 
