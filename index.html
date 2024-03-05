@@ -22,6 +22,8 @@
 
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
+
   <link rel="stylesheet" href="../Css/style.css">
 </head>
 
@@ -45,17 +47,17 @@
             <a class="nav-link" aria-current="page" href="#about">About Us</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="#service">Services</a>
+            <a class="nav-link" aria-current="page" href="#services">Services</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" aria-current="page" href="#contact">Contact</a>
           </li>
         </ul>
         <div class="d-flex align-items-center ms-auto mb-2 mt-2">
-          <button type="button" class="btn  px-3 me-2 loginbtn">
-            <i class="fa-solid fa-user"></i><a href="./Templates/signin.html"> Login</a>
+          <button id="loginbtn" type="button" class="btn  px-3 me-2 loginbtn">
+            <i class="fa-solid fa-user">  </i><a href="./Templates/signin.html"> Login</a>
           </button>
-          <button type="button" class="btn me-3 signupbtn ">
+          <button type="button" id="signupbtn" class="btn me-3 signupbtn ">
             <i class="fa-solid fa-user-plus"></i> <a href="./Templates/signup.html">Sign up for free</a>
           </button>
           <a class="btn btn-subtle px-3 github" href="https://github.com/mdbootstrap/mdb-ui-kit" role="button"><i
@@ -96,7 +98,7 @@
   </div>
   <!-- first page end -->
   <!-- seconnd page start -->
-<div class="container-fluid second-page">
+<div class="container-fluid second-page" id="about">
   <div class="row py-lg-20 px-10">
     <h1 class="text-center">About <span style="color: #f13f04;">Us</span></h1>
     <div class="col-12 col-lg-6 col-md-6 col-sm-12 d-flex justify-content-center ">
@@ -132,7 +134,7 @@
 </div>
 <!-- second page end -->
   <!-- third page -->
-  <div class="service mt-10 ">
+  <div class="service mt-10 " id="services">
     <div class="container" data-aos="fade-up" data-aos-offset="50"
     data-aos-delay="10" data-aos-duration="300"
     data-aos-easing="ease-all"
@@ -320,8 +322,77 @@
       integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous">
     </script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module">
       AOS.init();
+      const loginbtn = document.getElementById('loginbtn');
+      const signupbtn = document.getElementById('signupbtn');
+    let checkcred = () => {
+      if (sessionStorage.getItem("user-creds")) {
+        signupbtn.style.display="none";
+        loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
+        loginbtn.style.backgroundColor="#f13f04";
+        loginbtn.style.color="white"
+      }
+      else{
+        signupbtn.style.display="block";
+        // loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
+        // loginbtn.style.backgroundColor="#f13f04";
+        // loginbtn.style.color="white"
+      }
+    }
+    checkcred();
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getDatabase,
+      set,
+      ref, update, push
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithPhoneNumber,
+      signOut,
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { default as firebaseConfig } from "../Js/firebase.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase();
+    const auth = getAuth(app);
+
+    loginbtn.addEventListener('click', () => {
+      sessionStorage.clear();
+      signOut(auth)
+        .then(async () => {
+          if (sessionStorage.getItem("user-creds")){
+            let timerInterval;
+                    await Swal.fire({
+                      title: "Logging Out...",
+                      html: "Going to close in <b></b> milliseconds.",
+                      timer: 2000,
+                      timerProgressBar: true,
+                      didOpen: () => {
+                        Swal.showLoading();
+                        const timer = Swal.getPopup().querySelector("b");
+                        timerInterval = setInterval(() => {
+                          timer.textContent = `${Swal.getTimerLeft()}`;
+                        }, 100);
+                      },
+                      willClose: () => {
+                        clearInterval(timerInterval);
+                      }
+          })
+          }
+          
+        })
+        .catch((error) => {
+          // An error happened.
+          console.error("Error signing out: ", error);
+        });
+    })
+
+
     </script>
 
 </body>
