@@ -71,7 +71,7 @@
       }
     a{
       text-decoration: none;
-      color: white;
+      color: black;
     }
     a:hover{
       color: black;
@@ -114,4 +114,8 @@
         transform: rotate(360deg);
       }
     }
-        
+    #price{
+      color: #948a8a;
+      position: relative;
+      bottom: 5px;
+    }

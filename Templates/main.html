@@ -50,13 +50,14 @@
             <a class="nav-link" aria-current="page" href="../index.html#home">Home</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="../index.html#about">About Us</a>
+            <a class="nav-link" aria-current="page" href="./cart.html">View cart <span
+                class="badge text-bg-danger">9+</span></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="../index.html#services">Services</a>
+            <a class="nav-link" aria-current="page" href="#">View orders</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="../index.html#contact">Contact</a>
+            <a class="nav-link" aria-current="page" href="#">View your profile</a>
           </li>
         </ul>
         <div class="d-flex align-items-center ms-auto mb-2 mt-2">
@@ -162,24 +163,24 @@ search results -->
       sessionStorage.clear();
       signOut(auth)
         .then(async () => {
-                    let timerInterval;
-                    await Swal.fire({
-                      title: "Logging Out...",
-                      html: "Going to close in <b></b> milliseconds.",
-                      timer: 2000,
-                      timerProgressBar: true,
-                      didOpen: () => {
-                        Swal.showLoading();
-                        const timer = Swal.getPopup().querySelector("b");
-                        timerInterval = setInterval(() => {
-                          timer.textContent = `${Swal.getTimerLeft()}`;
-                        }, 100);
-                      },
-                      willClose: () => {
-                        clearInterval(timerInterval);
-                      }
+          let timerInterval;
+          await Swal.fire({
+            title: "Logging Out...",
+            html: "Going to close in <b></b> milliseconds.",
+            timer: 2000,
+            timerProgressBar: true,
+            didOpen: () => {
+              Swal.showLoading();
+              const timer = Swal.getPopup().querySelector("b");
+              timerInterval = setInterval(() => {
+                timer.textContent = `${Swal.getTimerLeft()}`;
+              }, 100);
+            },
+            willClose: () => {
+              clearInterval(timerInterval);
+            }
           })
-          window.location.href="./signin.html";
+          window.location.href = "./signin.html";
         })
         .catch((error) => {
           // An error happened.
@@ -187,6 +188,14 @@ search results -->
         });
     })
 
+    const rate = [150, 170, 190, 210, 350, 230, 250, 270, 290, 340, 370, 420, 460, 470, 490, 499, 599, 99, 699, 900, 645, 346]
+    const latprice = rate[Math.floor(Math.random() * rate.length)];
+    // let priceord = [];
+    // for(let i=0;i<rate.length;i++){
+    //   const latprice = rate[Math.floor(Math.random() * rate.length)];
+    //   priceord.push(latprice)
+    // }
+    // console.log(priceord);
 
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -244,7 +253,8 @@ search results -->
         try {
           obj.forEach((res) => {
             res.forEach((meal) => {
-              const condiv = document.createElement('div');
+              const condiv = document.createElement('a');
+              // condiv.href="./"
               condiv.setAttribute('id', 'cards');
               const imgdiv = document.createElement("img");
               imgdiv.setAttribute('id', 'card-img');
@@ -254,8 +264,45 @@ search results -->
               h6div.setAttribute('id', 'card-title');
               h6div.style.textAlign = 'center';
               h6div.innerText = meal.strMeal.slice(0, 10);
+              // const price =document.createElement('p')
+              // price.setAttribute('id','price');
+              // price.innerHTML="₹"+" "+rate[Math.floor(Math.random() * rate.length)];
               const btn = document.createElement('button');
               btn.innerText = 'Add to Cart';
+              btn.value = response.idMeal;
+              // getting uid from session storage
+              const session = sessionStorage.getItem("user-creds");
+              const res = JSON.parse(session);
+              const uid = res.uid;
+
+              btn.onclick = (eve) => {
+                const foodid = eve.target.attributes.value.textContent;
+                push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
+                  foodid,
+                })
+                  .then(() => {
+                    const Toast = Swal.mixin({
+                      toast: true,
+                      position: "top-end",
+                      showConfirmButton: false,
+                      timer: 1000,
+                      timerProgressBar: true,
+                      didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer;
+                        toast.onmouseleave = Swal.resumeTimer;
+                      }
+                    });
+                    Toast.fire({
+                      icon: "success",
+                      title: "Added to Cart"
+                    });
+
+                  })
+                  .catch((err) => {
+                    console.log(err.message);
+                  })
+              };
+
               imgdiv.src = meal.strMealThumb;
               textdiv.append(h6div, btn)
               condiv.append(imgdiv, textdiv);
@@ -284,6 +331,84 @@ search results -->
           imgdiv.setAttribute('id', 'card-img');
           const condiv = document.createElement('div');
           condiv.setAttribute('id', 'cards');
+          condiv.dataset.myProperty = res.strCategory;
+          condiv.onclick = async (eve) => {
+            let obj = [];
+            const searchinput = eve.target.parentNode.dataset.myProperty;
+            try {
+              const fetchurl = `https://www.themealdb.com/api/json/v1/1/filter.php?c=${searchinput}`;
+              const fetching = await fetch(fetchurl);
+              const response = await fetching.json();
+              const result = await response.meals;
+              obj.length = 0;
+              obj.push(result);
+              searchresults.innerHTML = '';
+              // Process new data
+              try {
+                obj.forEach((res) => {
+                  res.forEach((meal) => {
+                    const condiv = document.createElement('a');
+                    // condiv.href="./"
+                    condiv.setAttribute('id', 'cards');
+                    const imgdiv = document.createElement("img");
+                    imgdiv.setAttribute('id', 'card-img');
+                    const textdiv = document.createElement("div");
+                    textdiv.setAttribute('id', 'text')
+                    const h6div = document.createElement("h6");
+                    h6div.setAttribute('id', 'card-title');
+                    h6div.style.textAlign = 'center';
+                    h6div.innerText = meal.strMeal.slice(0, 10);
+                    const btn = document.createElement('button');
+                    btn.innerText = 'Add to Cart';
+                    btn.value = meal.idMeal;
+                    // getting uid from session storage
+                    const session = sessionStorage.getItem("user-creds");
+                    const res = JSON.parse(session);
+                    const uid = res.uid;
+
+                    btn.onclick = (eve) => {
+                      const foodid = eve.target.attributes.value.textContent;
+                      push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
+                        foodid,
+                      })
+                        .then(() => {
+                          const Toast = Swal.mixin({
+                            toast: true,
+                            position: "top-end",
+                            showConfirmButton: false,
+                            timer: 1000,
+                            timerProgressBar: true,
+                            didOpen: (toast) => {
+                              toast.onmouseenter = Swal.stopTimer;
+                              toast.onmouseleave = Swal.resumeTimer;
+                            }
+                          });
+                          Toast.fire({
+                            icon: "success",
+                            title: "Added to Cart"
+                          });
+
+                        })
+                        .catch((err) => {
+                          console.log(err.message);
+                        })
+                    };
+                    imgdiv.src = meal.strMealThumb;
+                    textdiv.append(h6div, btn)
+                    condiv.append(imgdiv, textdiv);
+                    searchresults.appendChild(condiv);
+
+                  });
+                });
+              }
+              catch (err) { console.log(err); }
+
+            } 
+            catch (err) {
+              console.log(err);
+            }
+
+          }
           const textdiv = document.createElement("div");
           textdiv.setAttribute('id', 'text')
           const h6div = document.createElement("h6");
@@ -339,6 +464,7 @@ search results -->
 
             btn.onclick = (eve) => {
               const foodid = eve.target.attributes.value.textContent;
+
               push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
                 foodid,
               })
