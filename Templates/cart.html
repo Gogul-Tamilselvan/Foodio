@@ -116,8 +116,8 @@
                     <th scope="col">Total Price</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
+                <tbody id="tbody">
+                  <!-- <tr>
                     <th scope="row">
                       <div class="d-flex align-items-center">
                         <img
@@ -168,7 +168,7 @@
                             250
                         </p>
                       </td>
-                  </tr>
+                  </tr> -->
                 </tbody>
               </table>
             </div>
@@ -188,19 +188,23 @@
       AOS.init();
     </script>
     <script type="module">
-        
-        const plus = document.getElementById('plus').addEventListener('click',totalprice)
-        const minus = document.getElementById('minus').addEventListener('click',totalprice)
-        function totalprice(){
-            const amount =document.getElementById('sep-price').innerText;
-        const quantity = document.getElementById('form1').value;
-        const totprice =document.getElementById('tot-price');
-            const total = amount*quantity;
-            totprice.innerHTML=total;
+
+      const loginbtn = document.getElementById('loginbtn')
+      let checkcred = () => {
+        if (!sessionStorage.getItem("user-creds")) {
+          window.location.href = "./signin.html";
         }
+        if (sessionStorage.getItem("user-creds")) {
+
+          loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
+
+        }
+      }  
+      checkcred()
+        
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, set, ref, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase,off, set, ref, get, child, } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { default as firebaseConfig } from "../Js/firebase.js";
 
@@ -211,38 +215,114 @@
       
 
 
-
- 
-      // const loginbtn = document.getElementById('loginbtn')
-      // let checkcred = () => {
-      //   if (!sessionStorage.getItem("user-creds")) {
-      //     window.location.href = "./signin.html";
-      //   }
-      //   if (sessionStorage.getItem("user-creds")) {
-
-      //     loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
-
-      //   }
-      // }
-
-      const session = sessionStorage.getItem("user-creds");
+let arr=[]
+const tbody=document.getElementById('tbody');
+async function addToCart(){
+  
+  try{
+    arr.length=0;
+         // tbody.innerHTML='';
+    const session = sessionStorage.getItem("user-creds");
             const res = JSON.parse(session);
             const uid = res.uid;
-            get(child(dbref, 'UsersRegisterList/' + uid))
-            .then((snapshot) => {
-              if (snapshot.exists) {
-                const values = snapshot.val();
-                const orders =values.orderDetails;
-                console.log(orders);
-                   
+            const orderDetailsRef = ref(db, 'UsersRegisterList/' + uid + '/orderDetails/');
+            get(orderDetailsRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                  snapshot.forEach((childSnapshot) => {
+                const foodid = childSnapshot.val().foodid;
+                  arr.push(foodid);
+
+                // Do whatever you want with the foodid
                
-              }
-              
-            //   window.location.href="./main.html";
-            })
+                // })
+                    })}})
+                 .then(()=>{
+                 
+                  arr?.map(async (res)=>{
+                    const fetchingg =await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`);
+                    const response = await fetchingg.json()
+                    const elem = document.createElement("h4")
+                    const mealname = response.meals[0].strMeal;
+                    const image = response.meals[0].strMealThumb;
+                    const data=`
+      <tr>
+                    <th scope="row">
+                      <div class="d-flex align-items-center">
+                        <img
+                          src=${image}
+                          class="img-fluid rounded-3"
+                          style="width: 70px"
+                          alt="Food"
+                        />
+                        <div class="flex-column ms-4">
+                          <p class="mb-2">${mealname}</p>
+                        </div>
+                      </div>
+                    </th>
+                    <td class="align-middle">
+                      <div class="d-flex flex-row">
+                        <button id="minus"
+                          class="btn btn-link px-2"
+                          onclick="this.parentNode.querySelector('input[type=number]').stepDown()"
+                        >
+                          <i class="fas fa-minus"></i>
+                        </button>
+
+                        <input
+                          id="form1"
+                          min="0"
+                          name="quantity"
+                          value="2"
+                          type="number"
+                          class="form-control form-control-sm"
+                          style="width: 50px"
+                        />
+
+                        <button id="plus"
+                          class="btn btn-link px-2"
+                          onclick="this.parentNode.querySelector('input[type=number]').stepUp()"
+                        >
+                          <i class="fas fa-plus"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="align-middle">
+                      <p id="sep-price" class="mb-0" style="font-weight: 500">
+                        250
+                      </p>
+                    </td>
+                    <td class="align-middle">
+                        <p id="tot-price" class="mb-0" style="font-weight: 500">
+                            250
+                        </p>
+                      </td>
+                  </tr>
+      `
+  tbody.innerHTML += data;
+                  })
+    
+                 })
+                    
+                    
+  }
+catch(err){
+console.log(err.message);
+}
+}
+addToCart()
 
 
-
+setTimeout(() => {
+  document.getElementById('plus').addEventListener('click',totalprice) 
+}, 3000);
+     async   function totalprice(){
+            const amount =document.getElementById('sep-price').innerText;
+            const quantity = document.getElementById('form1').value;
+            const totprice =document.getElementById('tot-price');
+            const total = amount*quantity;
+            totprice.innerHTML=total;
+        }
+        
 
       // window.addEventListener('load', checkcred)
       // // logout function

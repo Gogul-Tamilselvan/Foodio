@@ -367,10 +367,9 @@ search results -->
                     const uid = res.uid;
 
                     btn.onclick = (eve) => {
-                      const foodid = eve.target.attributes.value.textContent;
-                      push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
-                        foodid,
-                      })
+                    const foodid = eve.target.attributes.value.textContent;
+                    const orderRef = ref(db, 'UsersRegisterList/' + uid + '/orderDetails/');
+                    set(orderRef.push(), { foodid })
                         .then(() => {
                           const Toast = Swal.mixin({
                             toast: true,
@@ -403,8 +402,7 @@ search results -->
               }
               catch (err) { console.log(err); }
 
-            } 
-            catch (err) {
+            } catch (err) {
               console.log(err);
             }
 
