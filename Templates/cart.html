@@ -105,6 +105,14 @@
       <div class="container h-100 py-5">
         <div class="row d-flex justify-content-center align-items-center h-100">
           <div class="col">
+            <div class="d-flex justify-content-between">
+              <h3>Total amount: <span id="total_amount">0</span></h3> 
+              <div >
+                <button type="button" id="loginbtn" class="btn px-3 me-2 loginbtn">
+                  <i class="fa-regular fa-credit-card"></i><a href="./payment.html">Proceed to Pay</a> 
+                </button>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="table">
                 <thead>
@@ -169,6 +177,9 @@
                         </p>
                       </td>
                   </tr> -->
+
+
+                  
                 </tbody>
               </table>
             </div>
@@ -188,63 +199,74 @@
       AOS.init();
     </script>
     <script type="module">
-
-      const loginbtn = document.getElementById('loginbtn')
+      const loginbtn = document.getElementById("loginbtn");
       let checkcred = () => {
         if (!sessionStorage.getItem("user-creds")) {
           window.location.href = "./signin.html";
         }
         if (sessionStorage.getItem("user-creds")) {
-
           loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
-
         }
-      }  
-      checkcred()
-        
-
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase,off, set, ref, get, child, } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { default as firebaseConfig } from "../Js/firebase.js";
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase();
-    const auth = getAuth(app);
-    const dbref = ref(db);;
-      
+      };
+      checkcred();
 
 
-let arr=[]
-const tbody=document.getElementById('tbody');
-async function addToCart(){
-  
-  try{
-    arr.length=0;
-         // tbody.innerHTML='';
-    const session = sessionStorage.getItem("user-creds");
-            const res = JSON.parse(session);
-            const uid = res.uid;
-            const orderDetailsRef = ref(db, 'UsersRegisterList/' + uid + '/orderDetails/');
-            get(orderDetailsRef).then((snapshot) => {
-                if (snapshot.exists()) {
-                  snapshot.forEach((childSnapshot) => {
-                const foodid = childSnapshot.val().foodid;
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import {
+        getDatabase,
+        off,
+        set,
+        ref,
+        get,
+        child,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+      import { default as firebaseConfig } from "../Js/firebase.js";
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase();
+      const auth = getAuth(app);
+      const dbref = ref(db);
+
+      let arr = [];
+      const tbody = document.getElementById("tbody");
+      async function addToCart() {
+        try {
+          arr.length = 0;
+          // tbody.innerHTML='';
+          const session = sessionStorage.getItem("user-creds");
+          const res = JSON.parse(session);
+          const uid = res.uid;
+          const orderDetailsRef = ref(
+            db,
+            "UsersRegisterList/" + uid + "/orderDetails/"
+          );
+          get(orderDetailsRef)
+            .then((snapshot) => {
+              if (snapshot.exists()) {
+                snapshot.forEach((childSnapshot) => {
+                  const foodid = childSnapshot.val().foodid;
                   arr.push(foodid);
 
-                // Do whatever you want with the foodid
-               
-                // })
-                    })}})
-                 .then(()=>{
-                 
-                  arr?.map(async (res)=>{
-                    const fetchingg =await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`);
-                    const response = await fetchingg.json()
-                    const elem = document.createElement("h4")
-                    const mealname = response.meals[0].strMeal;
-                    const image = response.meals[0].strMealThumb;
-                    const data=`
+                  // Do whatever you want with the foodid
+
+                  // })
+                });
+              }
+            })
+            .then(() => {
+              arr?.map(async (res, index) => {
+                const fetchingg = await fetch(
+                  `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`
+                );
+                const response = await fetchingg.json();
+                const elem = document.createElement("h4");
+                const mealname = response.meals[0].strMeal;
+                const image = response.meals[0].strMealThumb;
+                const data = `
       <tr>
                     <th scope="row">
                       <div class="d-flex align-items-center">
@@ -261,69 +283,92 @@ async function addToCart(){
                     </th>
                     <td class="align-middle">
                       <div class="d-flex flex-row">
-                        <button id="minus"
-                          class="btn btn-link px-2"
-                          onclick="this.parentNode.querySelector('input[type=number]').stepDown()"
-                        >
-                          <i class="fas fa-minus"></i>
-                        </button>
-
-                        <input
-                          id="form1"
-                          min="0"
-                          name="quantity"
-                          value="2"
-                          type="number"
-                          class="form-control form-control-sm"
-                          style="width: 50px"
-                        />
-
-                        <button id="plus"
-                          class="btn btn-link px-2"
-                          onclick="this.parentNode.querySelector('input[type=number]').stepUp()"
-                        >
-                          <i class="fas fa-plus"></i>
-                        </button>
+                        <button class="btn btn-link px-2 minus" onclick="decreaseQuantity(${index})">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input id="form1-${index}" min="0" name="quantity" value="1" type="number" class="form-control form-control-sm form1" style="width: 50px" />
+                                <button class="btn btn-link px-2 plus" onclick="increaseQuantity(${index})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
                       </div>
                     </td>
                     <td class="align-middle">
-                      <p id="sep-price" class="mb-0" style="font-weight: 500">
+                      <p id="sep-price-${index}" class="mb-0 sep-price" style="font-weight: 500">
                         250
                       </p>
                     </td>
                     <td class="align-middle">
-                        <p id="tot-price" class="mb-0" style="font-weight: 500">
-                            250
+                        <p id="tot-price-${index}" class="mb-0 tot-price" style="font-weight: 500">
+                            0
                         </p>
                       </td>
                   </tr>
-      `
-  tbody.innerHTML += data;
-                  })
-    
-                 })
-                    
-                    
-  }
-catch(err){
-console.log(err.message);
-}
-}
-addToCart()
-
-
-setTimeout(() => {
-  document.getElementById('plus').addEventListener('click',totalprice) 
-}, 3000);
-     async   function totalprice(){
-            const amount =document.getElementById('sep-price').innerText;
-            const quantity = document.getElementById('form1').value;
-            const totprice =document.getElementById('tot-price');
-            const total = amount*quantity;
-            totprice.innerHTML=total;
+      `;
+                tbody.innerHTML += data;
+                // var plusbtn = document.getElementById("form1").value
+              });
+            });
+        } catch (err) {
+          console.log(err.message);
         }
-        
+      }
+      addToCart();
+      // let inputval = document.getElementsByClassName(`form1`).value
+              
+      //           let baseprice = document.getElementsByClassName(`sep-price`).textContent;
+      //           let totprice =document.getElementsByClassName(`tot-price`);
 
+      //             plusbtn.addEventListener('click',()=>{
+                    
+      //           console.log(plusbtn);
+                    
+      //             })
+      window.increaseQuantity = function(index) {
+            const quantityInput = document.getElementById(`form1-${index}`);
+            const quantity = parseInt(quantityInput.value);
+            quantityInput.value = quantity + 1;
+
+            const amount = parseInt(document.getElementById(`sep-price-${index}`).innerText);
+            const totalPriceElement = document.getElementById(`tot-price-${index}`);
+            totalPriceElement.innerText = (amount * (quantity + 1)).toString();
+
+            const totalAmount = getTotalAmount();
+            document.getElementById('total_amount').textContent=totalAmount
+console.log('Total Amount:', totalAmount);
+        }
+
+        // Function to decrease quantity and update total price
+        window.decreaseQuantity = function(index) {
+            const quantityInput = document.getElementById(`form1-${index}`);
+            const quantity = parseInt(quantityInput.value);
+          
+            if (quantity > 0) {
+              const totalAmount = getTotalAmount();
+             
+            const hhh = parseInt(document.getElementById(`sep-price-${index}`).innerText);
+            document.getElementById('total_amount').textContent=totalAmount - hhh
+// console.log('Total Amount:', totalAmount);
+                quantityInput.value = quantity - 1;
+                const amount = parseInt(document.getElementById(`sep-price-${index}`).innerText);
+                const totalPriceElement = document.getElementById(`tot-price-${index}`);
+                totalPriceElement.innerText = (amount * (quantity - 1)).toString();
+            }
+        }
+
+
+        function getTotalAmount() {
+    let totalAmount = 0;
+    const totalPrices = document.querySelectorAll('.tot-price');
+    totalPrices.forEach(price => {
+        totalAmount += parseInt(price.textContent);
+    });
+    return totalAmount;
+}
+
+// Example usage
+
+
+export default totalAmount;
       // window.addEventListener('load', checkcred)
       // // logout function
       // loginbtn.addEventListener('click', () => {
@@ -354,7 +399,6 @@ setTimeout(() => {
       //       console.error("Error signing out: ", error);
       //     });
       // })
-
     </script>
   </body>
 </html>
