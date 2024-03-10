@@ -269,7 +269,7 @@ search results -->
               // price.innerHTML="₹"+" "+rate[Math.floor(Math.random() * rate.length)];
               const btn = document.createElement('button');
               btn.innerText = 'Add to Cart';
-              btn.value = response.idMeal;
+              btn.value = meal.idMeal;
               // getting uid from session storage
               const session = sessionStorage.getItem("user-creds");
               const res = JSON.parse(session);
@@ -277,7 +277,11 @@ search results -->
 
               btn.onclick = (eve) => {
                 const foodid = eve.target.attributes.value.textContent;
+                console.log(foodid);
                 push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
+                  foodid,
+                })
+                push(ref(db, 'UsersRegisterList/' + uid + '/deliveried/'), {
                   foodid,
                 })
                   .then(() => {
@@ -333,6 +337,7 @@ search results -->
           condiv.setAttribute('id', 'cards');
           condiv.dataset.myProperty = res.strCategory;
           condiv.onclick = async (eve) => {
+            
             let obj = [];
             const searchinput = eve.target.parentNode.dataset.myProperty;
             try {
@@ -363,14 +368,19 @@ search results -->
                     btn.value = meal.idMeal;
                     // getting uid from session storage
                     const session = sessionStorage.getItem("user-creds");
-                    const res = JSON.parse(session);
-                    const uid = res.uid;
+                    const resp = JSON.parse(session);
+                    const uid = resp.uid;
 
                     btn.onclick = (eve) => {
                     const foodid = eve.target.attributes.value.textContent;
-                    const orderRef = ref(db, 'UsersRegisterList/' + uid + '/orderDetails/');
-                    set(orderRef.push(), { foodid })
+                    push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
+                      foodid,
+                    });
+                    push(ref(db, 'UsersRegisterList/' + uid + '/deliveried/'), {
+                      foodid,
+                    })
                         .then(() => {
+                          
                           const Toast = Swal.mixin({
                             toast: true,
                             position: "top-end",
@@ -396,11 +406,13 @@ search results -->
                     textdiv.append(h6div, btn)
                     condiv.append(imgdiv, textdiv);
                     searchresults.appendChild(condiv);
+                    
 
                   });
                 });
               }
-              catch (err) { console.log(err); }
+              catch (err) { 
+                console.log(err.message); }
 
             } catch (err) {
               console.log(err);
@@ -462,8 +474,10 @@ search results -->
 
             btn.onclick = (eve) => {
               const foodid = eve.target.attributes.value.textContent;
-
               push(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'), {
+                foodid,
+              });
+              push(ref(db, 'UsersRegisterList/' + uid + '/deliveried/'), {
                 foodid,
               })
                 .then(() => {

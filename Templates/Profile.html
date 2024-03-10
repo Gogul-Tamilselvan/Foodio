@@ -136,9 +136,9 @@
             <div class="col-md-12">
               <div class="card mb-4 mb-md-0">
                 <div class="card-body">
-                  <p class="mb-4">Orders</p>
-                  <table class="table">
-                    <tbody id="tbody">
+                  <p class="mb-4">Your Order History</p>
+                  <table id="table" class="table table-striped  table-hover">
+                    <!-- <tbody id="tbody">
                       <tr>
                         <th scope="row">
                           <div class="d-flex align-items-center">
@@ -154,22 +154,8 @@
                           </div>
                         </th>
                       </tr>
-                      <tr>
-                        <th scope="row">
-                          <div class="d-flex align-items-center">
-                            <img
-                              src="https://picsum.photos/200"
-                              class="img-fluid rounded-3"
-                              style="width: 70px"
-                              alt="Food"
-                            />
-                            <div class="flex-column ms-4">
-                              <p class="mb-2">Food Name</p>
-                            </div>
-                          </div>
-                        </th>
-                      </tr>
-                    </tbody>
+                     
+                    </tbody> -->
                   </table>
                 </div>
               </div>
@@ -244,6 +230,55 @@
             console.log(err.message);
           } } 
         profilefetch()
+
+          let arr0 = [];
+        async function deliverieditems() {
+        try {
+          arr0.location=0;
+          const session = sessionStorage.getItem("user-creds");
+          const res = JSON.parse(session);
+          const uid = res.uid;
+          const orderDetailsRef = ref(db,"UsersRegisterList/" + uid + "/deliveried/");         
+          get(orderDetailsRef)
+            .then((snapshot) => {
+              if (snapshot.exists()) {
+                snapshot.forEach((childSnapshot) => {
+                  const foodid =  childSnapshot.val().foodid;
+                  arr0.push(foodid);
+                  arr0.map(async (res)=>{
+                    const fetchingg = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`);
+                    const response = await fetchingg.json();
+                    const mealname = response.meals[0].strMeal;
+                    const image = response.meals[0].strMealThumb;
+                    const data =`                    <tbody id="tbody">
+                      <tr>
+                        <th scope="row">
+                          <div class="d-flex align-items-center">
+                            <img
+                              src="${image}"
+                              class="img-fluid rounded-3"
+                              style="width: 70px"
+                              alt="Food"
+                            />
+                            <div class="flex-column ms-4">
+                              <p class="mb-2">${mealname}</p>
+                            </div>
+                          </div>
+                        </th>
+                      </tr>
+                    </tbody>`;
+                    document.getElementById('table').innerHTML+=data;
+                  })
+                  
+                
+                
+                
+                })}})
+        } catch(err){
+            console.log(err.message);
+          } } 
+        deliverieditems()
+
 
         let checkcred = () => {
       if (!sessionStorage.getItem("user-creds")) {

@@ -263,7 +263,7 @@
         set,
         ref,
         get,
-        child,remove,
+        child,remove,push,
       } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
       import {
         getAuth,
@@ -277,6 +277,7 @@
       const dbref = ref(db);
 
       let arr = [];
+      let arr2 =[];
       const tbody = document.getElementById("tbody");
       async function addToCart() {
         try {
@@ -297,14 +298,15 @@
                 snapshot.forEach((childSnapshot) => {
                   const foodid = childSnapshot.val().foodid;
                   arr.push(foodid);
-                  seconddata(arr)
+                  
                 });
               }
             })
             .then(() => {
+              
               if(!arr.length==0){
-        document.getElementById('paybutton').style.display='block';
-            }
+                           document.getElementById('paybutton').style.display='block';
+                                }
               arr?.map(async (res, index) => {
                 const fetchingg = await fetch(
                   `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`
@@ -442,10 +444,15 @@
         }
         
       })
-
-      function seconddata(){
-        
-      }
+      // let arr3=[];
+      // arr3.push(arr2)
+      // // storing into ordered items
+      // arr3.map((res)=>{
+      //   console.log(res);
+      //   res.map((res1)=>{
+      //     console.log(res1);
+      //   })
+      // })
     </script>
   </body>
 </html>
