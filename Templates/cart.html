@@ -85,7 +85,7 @@
           </ul>
           <div class="d-flex align-items-center ms-auto mb-2 mt-2">
             <button type="button" id="loginbtn" class="btn px-3 me-2 loginbtn">
-              <i class="fa-solid fa-user"></i> Login
+              <i class="fa-solid fa-user"></i> Logout
             </button>
             <a
               class="btn btn-subtle px-3 github"
@@ -106,10 +106,15 @@
         <div class="row d-flex justify-content-center align-items-center h-100">
           <div class="col">
             <div class="d-flex justify-content-between">
-              <h3>Total amount: <span id="total_amount">0</span></h3> 
-              <div >
-                <button type="button" id="loginbtn" class="btn px-3 me-2 loginbtn">
-                  <i class="fa-regular fa-credit-card"></i><a href="./payment.html">Proceed to Pay</a> 
+              <h3>Total amount: <span id="total_amount">0</span></h3>
+              <div id="paybutton">
+                <button
+                  type="button"
+                  id="paybtn"
+                  class="btn px-3 me-2 loginbtn"
+                >
+                  <i class="fa-regular fa-credit-card"></i
+                  ><a href="">Proceed to Pay</a>
                 </button>
               </div>
             </div>
@@ -177,9 +182,6 @@
                         </p>
                       </td>
                   </tr> -->
-
-
-                  
                 </tbody>
               </table>
             </div>
@@ -199,18 +201,61 @@
       AOS.init();
     </script>
     <script type="module">
+      // for logout button
       const loginbtn = document.getElementById("loginbtn");
+
       let checkcred = () => {
         if (!sessionStorage.getItem("user-creds")) {
           window.location.href = "./signin.html";
+          loginbtn.style.display = "none";
         }
         if (sessionStorage.getItem("user-creds")) {
           loginbtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
+          
         }
       };
       checkcred();
 
+      // logout function
+      loginbtn.addEventListener("click", () => {
+        sessionStorage.clear();
+        signOut(auth)
+          .then(async () => {
+            let timerInterval;
+            await Swal.fire({
+              title: "Logging Out...",
+              html: "Going to close in <b></b> milliseconds.",
+              timer: 2000,
+              timerProgressBar: true,
+              didOpen: () => {
+                Swal.showLoading();
+                const timer = Swal.getPopup().querySelector("b");
+                timerInterval = setInterval(() => {
+                  timer.textContent = `${Swal.getTimerLeft()}`;
+                }, 100);
+              },
+              willClose: () => {
+                clearInterval(timerInterval);
+              },
+            });
+            window.location.href = "./signin.html";
+          })
+          .catch((error) => {
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: `error.message`,
+              showConfirmButton: false,
+              timer: 1500,
+              customClass: {
+                popup: "custom-swal",
+              },
+            });
+          });
+      });
 
+
+      // firebase authentication
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import {
         getDatabase,
@@ -218,7 +263,7 @@
         set,
         ref,
         get,
-        child,
+        child,remove,
       } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
       import {
         getAuth,
@@ -236,7 +281,9 @@
       async function addToCart() {
         try {
           arr.length = 0;
-          // tbody.innerHTML='';
+          if(arr.length==0){
+        document.getElementById('paybutton').style.display='none';
+            }
           const session = sessionStorage.getItem("user-creds");
           const res = JSON.parse(session);
           const uid = res.uid;
@@ -250,14 +297,14 @@
                 snapshot.forEach((childSnapshot) => {
                   const foodid = childSnapshot.val().foodid;
                   arr.push(foodid);
-
-                  // Do whatever you want with the foodid
-
-                  // })
+                  seconddata(arr)
                 });
               }
             })
             .then(() => {
+              if(!arr.length==0){
+        document.getElementById('paybutton').style.display='block';
+            }
               arr?.map(async (res, index) => {
                 const fetchingg = await fetch(
                   `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`
@@ -267,7 +314,7 @@
                 const mealname = response.meals[0].strMeal;
                 const image = response.meals[0].strMealThumb;
                 const data = `
-      <tr>
+                    <tr>
                     <th scope="row">
                       <div class="d-flex align-items-center">
                         <img
@@ -302,103 +349,103 @@
                             0
                         </p>
                       </td>
-                  </tr>
-      `;
+                  </tr>`;
                 tbody.innerHTML += data;
-                // var plusbtn = document.getElementById("form1").value
               });
             });
         } catch (err) {
-          console.log(err.message);
+          Swal.fire({
+              position: "center",
+              icon: "success",
+              title: `err.message`,
+              showConfirmButton: false,
+              timer: 1500,
+              customClass: {
+                popup: "custom-swal", // Apply custom class to adjust width and height
+              },
+            })
         }
       }
       addToCart();
-      // let inputval = document.getElementsByClassName(`form1`).value
-              
-      //           let baseprice = document.getElementsByClassName(`sep-price`).textContent;
-      //           let totprice =document.getElementsByClassName(`tot-price`);
 
-      //             plusbtn.addEventListener('click',()=>{
-                    
-      //           console.log(plusbtn);
-                    
-      //             })
-      window.increaseQuantity = function(index) {
-            const quantityInput = document.getElementById(`form1-${index}`);
-            const quantity = parseInt(quantityInput.value);
-            quantityInput.value = quantity + 1;
 
-            const amount = parseInt(document.getElementById(`sep-price-${index}`).innerText);
-            const totalPriceElement = document.getElementById(`tot-price-${index}`);
-            totalPriceElement.innerText = (amount * (quantity + 1)).toString();
+      let finalamount = 0;
+// plus button functionality
+      window.increaseQuantity = function (index) {
+        const quantityInput = document.getElementById(`form1-${index}`);
+        const quantity = parseInt(quantityInput.value);
+        quantityInput.value = quantity + 1;
+        const amount = parseInt(
+          document.getElementById(`sep-price-${index}`).innerText
+        );
+        const totalPriceElement = document.getElementById(`tot-price-${index}`);
+        totalPriceElement.innerText = (amount * (quantity + 1)).toString();
 
-            const totalAmount = getTotalAmount();
-            document.getElementById('total_amount').textContent=totalAmount
-console.log('Total Amount:', totalAmount);
+        const totalAmount = getTotalAmount();
+        finalamount = totalAmount;
+        document.getElementById("total_amount").textContent = totalAmount;
+        console.log("Total Amount:", totalAmount);
+      };
+
+      // Function to decrease quantity and update total price
+      window.decreaseQuantity = function (index) {
+        const quantityInput = document.getElementById(`form1-${index}`);
+        const quantity = parseInt(quantityInput.value);
+
+        if (quantity > 0) {
+          const totalAmount = getTotalAmount();
+          finalamount = totalAmount;
+
+          const hhh = parseInt(
+            document.getElementById(`sep-price-${index}`).innerText
+          );
+          document.getElementById("total_amount").textContent =
+            totalAmount - hhh;
+          // console.log('Total Amount:', totalAmount);
+          quantityInput.value = quantity - 1;
+          const amount = parseInt(
+            document.getElementById(`sep-price-${index}`).innerText
+          );
+          const totalPriceElement = document.getElementById(
+            `tot-price-${index}`
+          );
+          totalPriceElement.innerText = (amount * (quantity - 1)).toString();
         }
+      };
+      
+      function getTotalAmount() {
+        let totalAmount = 0;
+        const totalPrices = document.querySelectorAll(".tot-price");
+        totalPrices.forEach((price) => {
+          totalAmount += parseInt(price.textContent);
+        });
+        
+        return totalAmount;
+      }
+    
+      
 
-        // Function to decrease quantity and update total price
-        window.decreaseQuantity = function(index) {
-            const quantityInput = document.getElementById(`form1-${index}`);
-            const quantity = parseInt(quantityInput.value);
-          
-            if (quantity > 0) {
-              const totalAmount = getTotalAmount();
-             
-            const hhh = parseInt(document.getElementById(`sep-price-${index}`).innerText);
-            document.getElementById('total_amount').textContent=totalAmount - hhh
-// console.log('Total Amount:', totalAmount);
-                quantityInput.value = quantity - 1;
-                const amount = parseInt(document.getElementById(`sep-price-${index}`).innerText);
-                const totalPriceElement = document.getElementById(`tot-price-${index}`);
-                totalPriceElement.innerText = (amount * (quantity - 1)).toString();
-            }
+
+
+      const paybtn =document.getElementById('paybtn').addEventListener('click',(e)=>{
+        e.preventDefault();
+        const session = sessionStorage.getItem("user-creds");
+          const res = JSON.parse(session);
+          const uid = res.uid;
+        if (sessionStorage.getItem("user-creds")) {
+          remove(ref(db, 'UsersRegisterList/' + uid + '/orderDetails/'))
+          .then(()=>{
+            console.log("success");
+          })
+          sessionStorage.setItem("Totalamount", finalamount);
+          window.location.href="./payment.html";
         }
+        
+      })
 
-
-        function getTotalAmount() {
-    let totalAmount = 0;
-    const totalPrices = document.querySelectorAll('.tot-price');
-    totalPrices.forEach(price => {
-        totalAmount += parseInt(price.textContent);
-    });
-    return totalAmount;
-}
-
-// Example usage
-
-
-export default totalAmount;
-      // window.addEventListener('load', checkcred)
-      // // logout function
-      // loginbtn.addEventListener('click', () => {
-      //   sessionStorage.clear();
-      //   signOut(auth)
-      //     .then(async () => {
-      //                 let timerInterval;
-      //                 await Swal.fire({
-      //                   title: "Logging Out...",
-      //                   html: "Going to close in <b></b> milliseconds.",
-      //                   timer: 2000,
-      //                   timerProgressBar: true,
-      //                   didOpen: () => {
-      //                     Swal.showLoading();
-      //                     const timer = Swal.getPopup().querySelector("b");
-      //                     timerInterval = setInterval(() => {
-      //                       timer.textContent = `${Swal.getTimerLeft()}`;
-      //                     }, 100);
-      //                   },
-      //                   willClose: () => {
-      //                     clearInterval(timerInterval);
-      //                   }
-      //       })
-      //       window.location.href="./signin.html";
-      //     })
-      //     .catch((error) => {
-      //       // An error happened.
-      //       console.error("Error signing out: ", error);
-      //     });
-      // })
+      function seconddata(){
+        
+      }
     </script>
   </body>
 </html>
