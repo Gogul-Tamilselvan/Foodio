@@ -38,13 +38,15 @@
     <link rel="stylesheet" href="../Css/signup.css" />
     <link rel="stylesheet" href="../Css/main.css" />
     <link rel="stylesheet/css" href="../Css/cart.css" type="text/css" />
+    <link rel="stylesheet" href="../Css/loader.css">
   </head>
 
   <body>
-    <!-- preloader loading -->
-    <!-- <div id="preloader">
-    <span class="loader"></span>
-  </div> -->
+
+  <!-- preloader starts -->
+  <div  id="headerloader" class="headerloader" >
+    <div class="loader"></div>
+  </div>
 
     <!-- nav bar start -->
 
@@ -201,6 +203,7 @@
       AOS.init();
     </script>
     <script type="module">
+          window.addEventListener('load',()=>{document.getElementById('headerloader').style.display='none';})
       // for logout button
       const loginbtn = document.getElementById("loginbtn");
 

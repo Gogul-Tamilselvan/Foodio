@@ -23,14 +23,15 @@
 
   <link rel="stylesheet" href="../Css/signup.css" />
   <link rel="stylesheet" href="../Css/main.css">
+  <link rel="stylesheet" href="../Css/loader.css">
 </head>
 
 <body>
 
-  <!-- preloader loading
-  <div id="preloader">
-    <span class="loader"></span>
-  </div> -->
+  <!-- preloader starts -->
+  <div  id="headerloader" class="headerloader" >
+    <div class="loader"></div>
+  </div>
 
   <!-- nav bar start -->
 
@@ -174,6 +175,7 @@
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
    <script type="module">
+        window.addEventListener('load',()=>{document.getElementById('headerloader').style.display='none';})
       // firebase authentication
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import {
@@ -231,10 +233,9 @@
           } } 
         profilefetch()
 
-          let arr0 = [];
+        const arr0 = new Set();
         async function deliverieditems() {
         try {
-          arr0.location=0;
           const session = sessionStorage.getItem("user-creds");
           const res = JSON.parse(session);
           const uid = res.uid;
@@ -244,8 +245,10 @@
               if (snapshot.exists()) {
                 snapshot.forEach((childSnapshot) => {
                   const foodid =  childSnapshot.val().foodid;
-                  arr0.push(foodid);
-                  arr0.map(async (res)=>{
+                  arr0.add(foodid);
+                  })}})
+                  .then(()=>{
+                    arr0.forEach(async (res)=>{
                     const fetchingg = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${res}`);
                     const response = await fetchingg.json();
                     const mealname = response.meals[0].strMeal;
@@ -268,13 +271,8 @@
                       </tr>
                     </tbody>`;
                     document.getElementById('table').innerHTML+=data;
-                  })
-                  
-                
-                
-                
-                })}})
-        } catch(err){
+                  })})}      
+        catch(err){
             console.log(err.message);
           } } 
         deliverieditems()

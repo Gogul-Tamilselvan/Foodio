@@ -39,10 +39,15 @@
       rel="stylesheet"
       href="https://www.gstatic.com/firebasejs/ui/6.0.1/firebase-ui-auth.css"
     />
+    <link rel="stylesheet" href="../Css/loader.css">
   </head>
 
   <body>
 
+  <!-- preloader starts -->
+  <div  id="headerloader" class="headerloader" >
+    <div class="loader"></div>
+  </div>
     <!-- signup page -->
 
     <div class="container background-color my-10">
@@ -126,6 +131,8 @@
     </script>
 
     <script type="module">
+    window.addEventListener('load',()=>{document.getElementById('headerloader').style.display='none';})
+
           let checkcred = ()=>{
       if(sessionStorage.getItem("user-creds"))
       {

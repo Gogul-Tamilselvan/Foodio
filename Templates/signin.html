@@ -25,10 +25,15 @@
   <!-- sweetalert cdn -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
   <link rel="stylesheet" href="../Css/signup.css" />
+  <link rel="stylesheet" href="../Css/loader.css">
 </head>
 
 <body>
 
+    <!-- preloader starts -->
+    <div  id="headerloader" class="headerloader" >
+      <div class="loader"></div>
+    </div>
 
   <!-- signup page -->
 
@@ -76,9 +81,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
-    // import  dotenv from "dotenv"
-    // // require('dotenv').config();
-    // alert("HELLO");
+    window.addEventListener('load',()=>{document.getElementById('headerloader').style.display='none';})
     let checkcred = ()=>{
       if(sessionStorage.getItem("user-creds"))
       {
