@@ -43,8 +43,8 @@
         aria-expanded="false">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <a class="navbar-brand" href="#">
-        <img src="./img.png" width="36" />
+      <a class="navbar-brand mt-2" href="#">
+        <img src="../images/foodio.png" alt="" width="140" height="50"
       </a>
       <div class="collapse navbar-collapse" id="navbarButtonsExample">
         <ul class="navbar-nav">
@@ -55,9 +55,9 @@
             <a class="nav-link" aria-current="page" href="./cart.html">View cart <span
                 class="badge text-bg-danger">9+</span></a>
           </li>
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <a class="nav-link" aria-current="page" href="#">View orders</a>
-          </li>
+          </li> -->
           <li class="nav-item">
             <a class="nav-link" aria-current="page" href="./Profile.html">View your profile</a>
           </li>
@@ -226,8 +226,7 @@
                   document.getElementById('state').innerHTML=State;
                   const Country = childSnapshot.val().Country;
                   document.getElementById('country').innerHTML=Country;
-                  const zipcode =  childSnapshot.val().Zipcode;
-                  document.getElementById('zipcode').innerHTML=zipcode;
+                 ;
                 })}})
         } catch(err){
             console.log(err.message);
