@@ -169,34 +169,33 @@
       var submit = document.getElementById("submit");
       var message = document.getElementById("message");
 
-      // register email and password into firebase
-      const RegisterUser = () => {
-        createUserWithEmailAndPassword(auth, Emailid.value, Password.value,phone.value)
-          .then(credential=>
-            {
-              set(ref(db,'UsersRegisterList/'+ credential.user.uid),
-        {
-          Id:credential.user.uid,
-          Email:Emailid.value,
-          Password:Password.value,
-          PhoneNumber:phone.value
-        })})
-        .then(()=>{
-          window.location.href="./signin.html";
-        })
-         
-          .catch((err) => {
-            Swal.fire({
-            position: "center",
-            icon: "error",
-            title: `${err.message}`,
-            showConfirmButton: false,
-            timer: 1500,
-            customClass: {
-          popup: 'custom-swal' // Apply custom class to adjust width and height
-        }
-          })});
-        };
+            // Function to register user and store data
+      const registerUser = () => {
+        createUserWithEmailAndPassword(auth, Emailid.value, Password.value)
+          .then((credential) => {
+            // User created successfully, now store user data in the database
+            const userData = {
+              Id: credential.user.uid,
+              Email: Emailid.value,
+              Password: Password.value,
+              PhoneNumber: phone.value
+            };
+
+            // Set user data in Realtime Database
+            set(ref(db, 'UsersRegisterList/' + credential.user.uid), userData)
+              .then(() => {
+                // Redirect user to sign-in page after successful registration
+                window.location.href = "./signin.html";
+              })
+              .catch((error) => {
+                console.error("Error storing user data: ", error);
+              });
+          })
+          .catch((error) => {
+            console.error("Error creating user: ", error);
+          });
+      };
+    
       function validation(event) {
         event.preventDefault();
         // Confirm password validation
